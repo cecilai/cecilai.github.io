@@ -1,0 +1,65 @@
+<img width="1560" height="1170" alt="image" src="https://github.com/user-attachments/assets/f73fafdc-c62e-4306-b829-16f59b3518a1" />
+
+<img width="1560" height="1170" alt="image" src="https://github.com/user-attachments/assets/8c3ff744-afd6-4fd9-9c0c-157a81ebe9be" />
+
+<img width="1560" height="1170" alt="image" src="https://github.com/user-attachments/assets/760f69d2-2e63-4b9e-a09f-01aec3358cde" />
+
+1. Overall Project Plan
+
+My goal is to create a 3D scanner that can capture the shape and dimensions of an object by collecting measurements as it rotates. I am starting with a simpler 2D scanner as my minimum testable prototype before expanding it into a full 3D scanner.
+
+My plan is to use an Arduino, an ultrasonic sensor, a motor, and a motor driver. The motor will rotate the scanning platform while the ultrasonic sensor measures the distance to the object. By collecting measurements at different angles, I hope to create a digital representation of the object's shape.
+
+Matthew and Dylan have been helping me build and assemble the scanner, including putting together the physical components and working on the setup.
+
+2. Progress So Far
+
+So far, I have started assembling the electronic components and building the circuit. I have worked on connecting the Arduino, breadboard, ultrasonic sensor, and motor driver.
+
+Matthew and Dylan have been helping me with the building process and putting the different components together. I have also been figuring out how to arrange the parts so that the sensor and motor can work together.
+
+At this stage, I am mainly focused on assembling the physical structure and getting the electronic components connected correctly.
+
+Circuit and Build Documentation
+
+[INSERT PHOTO OF MY ARDUINO AND BREADBOARD CIRCUIT HERE]
+
+[INSERT PHOTO OF MY SCANNER ASSEMBLY HERE]
+
+3. Challenges and What I Learned
+
+One challenge I encountered was positioning and securing the different components. I had some difficulty using hot glue to keep certain parts in place while making sure they were positioned correctly.
+
+Another challenge was organizing the wiring. Since multiple components need to connect to the Arduino and breadboard, I had to pay attention to how everything was connected.
+
+Through this process, I learned that building a scanner involves more than just connecting electronic components. The physical arrangement is also important because the sensor needs to be positioned correctly to collect useful measurements.
+
+Having Matthew and Dylan help me with the building process has also made it easier to work through the physical assembly and figure out how the different parts fit together.
+
+4. External Resources
+
+Arduino Documentation: https://docs.arduino.cc/
+
+Arduino Language Reference: https://docs.arduino.cc/language-reference/
+
+HC-SR04 Ultrasonic Sensor Guide: https://randomnerdtutorials.com/complete-guide-for-ultrasonic-sensor-hc-sr04/
+
+5. Next Steps
+
+My next steps are to:
+
+Finish assembling and securing the scanner.
+
+Organize and check all circuit connections.
+
+Get the motor spinning consistently.
+
+Test the ultrasonic sensor and its distance measurements.
+
+Combine the motor and sensor so measurements can be collected during rotation.
+
+Eventually expand the prototype to collect measurements at multiple heights and work toward a complete 3D model.
+
+6. Reflection
+
+This project has helped me understand how different electronic components can work together to accomplish a larger goal. I have learned that even a relatively simple prototype requires planning, teamwork, and troubleshooting. With Matthew and Dylan's help, I have been making progress toward getting the physical prototype working. My main focus moving forward is getting all the components to work together reliably.
