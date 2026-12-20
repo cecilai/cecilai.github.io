@@ -1,95 +1,217 @@
 1. Project Overview
 
-Over the past four weeks, Dylan, Matthew, and I worked together to design and build a 3D scanner. Our goal was to create a machine that could measure an object's distance from multiple angles and turn those measurements into a three-dimensional visualization on a computer.
+1. Project Overview
+Over the past four weeks, my group, consisting of Dylan, Matthew, and me, worked on designing, constructing, and programming a functioning 3D scanner using an infrared distance sensor, two stepper motors, an Arduino Uno, and Python. The main objective of our project was to create a machine that could collect information about the shape and position of an object and translate that information into a three-dimensional digital visualization.
 
-The scanner works by combining hardware and software. The physical scanner uses an infrared (IR) distance sensor to measure how far away an object is. Two stepper motors move the sensor in different directions so it can collect measurements from multiple positions. An Arduino Uno controls the motors and reads the sensor. It then sends the measurements to a computer, where a Python program processes the information and displays the results as a 3D point cloud.
+Our project combined several different areas of technology, including mechanical engineering, electronics, computer programming, mathematics, and data visualization. Although each of these areas served a different purpose, they all needed to work together in order for our scanner to function properly.
 
-Before this project, I did not have much experience with coding or programming electronics. I understood that computers could create 3D models, but I did not know how measurements collected by a physical machine could be converted into points on a digital graph. Throughout this project, I learned how the different components communicate with each other and how programming can control something in the real world.
+At the beginning of the project, I had a relatively basic understanding of how 3D scanners worked. I originally assumed that a scanner would need a camera to capture the appearance of an object. I did not realize that it was possible to reconstruct the shape of an object by collecting individual distance measurements from different angles.
+
+As I progressed through the project, I learned that a scanner does not necessarily need to capture an entire image at once. Instead, it can gradually collect hundreds of individual measurements and use mathematical equations to determine where each measurement belongs in three-dimensional space.
+
+Our scanner was designed to move an infrared sensor horizontally and vertically while recording the distance between the sensor and the object in front of it. The Arduino was responsible for controlling these movements and collecting the measurements. The measurements were then transferred to a computer, where Python processed the data and created a three-dimensional point cloud.
+
+Throughout the project, I wanted to develop a better understanding of not only how to construct the scanner but also why each component was necessary. Since I had limited experience with programming, this project gave me an opportunity to learn about the relationship between physical hardware and computer software.
+
+One of the most important aspects of the project was understanding that building the physical scanner was only one part of the process. Even if the structure was completely assembled, it would not be useful without a program that could control the motors, interpret the sensor's readings, and communicate with the computer.
 <img width="1170" height="1560" alt="image" src="https://github.com/user-attachments/assets/350d72e0-2bf5-4504-8ce7-4679c968a6c5" />
+Writing
+
+Innovator Journal: 3D IR Scanner
+1. Project Overview
+Over the past four weeks, my group, consisting of Dylan, Matthew, and me, worked on creating a 3D scanner using an infrared distance sensor, two stepper motors, an Arduino Uno, and Python. Our goal was to build a machine that could scan an object by measuring the distance between the sensor and the object from different angles. We then wanted to take those measurements and turn them into a three-dimensional visualization on a computer.
+
+At the beginning of this project, I did not fully understand how a distance sensor could be used to create a 3D image. I originally thought that a scanner would need some type of camera to capture the shape of an object. However, through this project, I learned that a scanner can create a representation of an object by collecting many individual distance measurements and using mathematical calculations to determine where each measurement belongs in three-dimensional space.
+
+The project involved several different parts, including designing and assembling the physical structure, laser cutting the pieces, connecting the electrical components, programming the Arduino, and creating a visualization using Python. Each part was important because the scanner would not work properly if even one of these systems was missing.
+
+[Insert picture of the fully assembled scanner here.]
+
 2. Understanding the Hardware
+Infrared Distance Sensor
+One of the most important components of our scanner was the infrared distance sensor. The purpose of the sensor was to determine how far away an object was from the scanner. Without the sensor, the motors would still be able to move, but the scanner would have no way of collecting information about the object.
 
-Before programming the scanner, we needed to understand what each physical component did and how they would work together. Our main components were an IR distance sensor, two stepper motors, an Arduino Uno, and the structure that held everything in place.
+The infrared sensor works by emitting infrared light and detecting the light that reflects back from a surface. Infrared light is not visible to the human eye, but the sensor can detect it and produce an electrical signal that changes depending on the distance of the object.
 
-IR Distance Sensor
+One thing that I found particularly interesting about the sensor was that it did not directly provide us with a distance in centimeters. Instead, it produced an analog electrical signal that needed to be interpreted by the Arduino.
 
-The IR distance sensor is responsible for measuring how far away an object is. It uses infrared light to detect objects and produces an electrical signal that the Arduino can read.
+We connected the sensor's signal wire to the A0 analog input on the Arduino. This allowed the Arduino to read the electrical signal and assign it a numerical value.
 
-The Arduino receives this signal through an analog input pin called A0. An analog input allows the Arduino to read a range of values rather than just whether something is on or off. The program converts the sensor's reading into a voltage and then uses a mathematical formula to estimate the distance in centimeters.
+The Arduino's analog input converted the signal into a number between 0 and 1023. However, this number did not directly represent the distance of the object. We first needed to convert the analog reading into voltage and then use a mathematical formula to estimate the distance.
 
-The formula used in our code is:
+The formula used in our program was:
+\[
+d=27.86V^{-1.15}
+\]
+In this equation, \(V\) represents the voltage produced by the sensor, and \(d\) represents the estimated distance in centimeters.
 
-27.86 * pow(voltage, -1.15)
+Through this process, I learned that sensors do not always provide information in the exact form that we need. Instead, we often have to process and interpret their signals before the information becomes useful.
 
-This formula converts the voltage from our sensor into an estimated distance. It is specific to the sensor setup we used rather than a formula that works for every distance sensor.
+Our program also included a condition that returned a value of -1 when the voltage was below 0.4 volts. This was important because the sensor could sometimes detect an object outside its intended measuring range. Rather than including these readings in the final visualization, the program could identify and exclude them.
 
-Sometimes the sensor does not produce a valid reading. In our program, if the voltage is below 0.4, the Arduino records the distance as -1. Later, the Python program recognizes this value and ignores it instead of adding an invalid point to the graph.
-
+Understanding this part of the project helped me recognize that collecting data is not always as straightforward as connecting a sensor to a computer. We also need to understand the limitations of the sensor and determine how to interpret its measurements correctly.
 Stepper Motors
+Another essential part of our scanner was the two stepper motors. We needed two motors because we wanted the infrared sensor to move in two different directions.
 
-We used two stepper motors to move the scanner. A stepper motor is a motor that rotates in small, controlled increments called steps. Unlike a motor that simply spins continuously, a stepper motor can be instructed to move a specific number of steps. This makes it useful when the scanner needs to stop at certain positions to take measurements.
+The bottom motor controlled the horizontal movement of the scanner, which we referred to as pan. The top motor controlled the vertical movement, which we referred to as tilt.
 
-The bottom motor controls the horizontal movement, which we call the pan movement. The top motor controls the vertical movement, which we call the tilt movement.
+The combination of these two movements allowed the scanner to collect measurements across a larger area instead of measuring only one fixed point.
 
-In our Arduino code, each motor step represents 1.8 degrees. The bottom motor moves through a 180-degree range, while the top motor moves the scanner down between rows. We programmed it to collect six rows of measurements, with each row separated by 9 degrees.
+A stepper motor works by moving in controlled increments called steps. Unlike a motor that simply spins continuously, a stepper motor allows us to control how far it moves by determining how many steps it should take.
 
-The scanner takes a measurement every four horizontal motor steps. Since each step represents 1.8 degrees, the sensor collects a measurement every 7.2 degrees horizontally.
+This was particularly important for our project because the scanner needed to know the approximate angle at which every measurement was collected. If the motor moved without keeping track of its position, the computer would have difficulty determining where the measured points belonged in three-dimensional space.
 
-Having two motors is important because a single motor would only allow the sensor to scan in one direction. By combining horizontal and vertical movement, we can collect measurements across a larger area.
+Our program was designed around a step size of 1.8 degrees. By multiplying the number of steps by 1.8, the program could calculate the angle of the sensor.
 
+For example, if the motor moved five steps, the calculated change in angle would be:
+\[
+5(1.8^\circ)=9^\circ
+\]
+This allowed us to create a consistent scanning pattern in which the sensor moved through a specific angle before collecting another measurement.
+
+The bottom motor was responsible for scanning across a horizontal range of 180 degrees. After the scanner completed one horizontal row, the top motor moved downward so that the scanner could begin collecting measurements at a different vertical angle.
+
+Through working with the motors, I learned how important precision and consistency are in engineering. Even a relatively small difference between the expected movement and the actual movement of the motor could affect the accuracy of the final visualization.
+Arduino Uno
+The Arduino Uno acted as the central controller of our scanner. It connected the different electronic components and allowed them to communicate with one another.
+
+The Arduino had three primary responsibilities:
+- Controlling the movement of the stepper motors.
+- Reading and processing the infrared sensor's measurements.
+- Sending the collected information to the computer.
+Before this project, I did not fully understand how an Arduino could coordinate several electronic components at the same time. Through working on the scanner, I learned that the Arduino follows a sequence of instructions that determines when each component should perform a particular action.
+
+For example, the Arduino needed to move the sensor to a specific angle, wait for the movement to settle, collect a distance measurement, and send that measurement to the computer. It then needed to repeat the same process at the next angle.
+
+The Arduino also needed to communicate with Python through serial communication. This allowed the information collected by the physical scanner to become available to the computer.
+
+Understanding the role of the Arduino helped me see how hardware and software are connected. The Arduino was essentially the link between the physical movement of the scanner and the digital information that appeared on the computer.
+
+[Insert a close-up picture of the infrared sensor, motors, and Arduino here.]
+
+Figure 2. The electronic and mechanical components responsible for collecting and processing measurements.
 3. Building the Physical Scanner
+Before we could begin collecting measurements, we needed to construct a physical structure that could hold the different components of the scanner together.
 
-After understanding the main components, we worked on putting the scanner together. The physical structure needed to hold the motors and sensor in the correct positions while allowing them to move without interfering with one another.
+The structure needed to support both stepper motors and the infrared sensor while allowing the motors to move freely. It was important that the scanner remained stable because unnecessary movement could affect the accuracy of the measurements.
 
-I went with Mr. Raus to laser cut parts for our scanner. Laser cutting allowed us to create the physical pieces needed for the structure. I also helped other groups collect their laser-cut pieces, which gave me an opportunity to contribute to the classroom community in addition to working on our own project.
+Dylan, Matthew, and I worked together to assemble the scanner. One of my main contributions to the physical construction process was working with Mr. Raus to laser cut the pieces that we needed for the structure.
 
-Dylan and Matthew helped with building the scanner. During construction, it was important to make sure the two motors were positioned correctly because each motor controlled a different direction of movement. The sensor also needed to be attached in a way that allowed it to measure objects as the scanner moved.
+Working with the laser cutter allowed me to better understand how digital designs can be transformed into physical objects. The laser cutter provided a way to create pieces with precise dimensions, which was especially useful because the different components needed to fit together.
 
-One thing I learned from the construction process is that the physical design and the programming cannot be treated as completely separate tasks. The code needs to match the way the actual scanner is built. For example, the program needs to know which motor controls horizontal movement and which one controls vertical movement.
+While working with Mr. Raus, I also helped collect laser-cut pieces for other groups in the classroom. This gave me an opportunity to contribute to projects beyond my own group and helped me become more involved in the classroom community.
 
+One important consideration during construction was the placement of the infrared sensor. The sensor needed to be positioned so that it could move with the motors and measure objects in the direction it was facing.
+
+The bottom motor needed to support the horizontal movement of the scanner, while the upper motor needed to control the vertical angle of the sensor. The structure therefore needed to allow both movements without the different components interfering with one another.
+
+I also learned that the physical structure of a machine can directly influence the accuracy of its software. Our program assumed that the motors were moving through specific angles. If the structure was unstable or the sensor was not securely attached, the actual direction of the sensor might not match the angle recorded by the program.
+
+This helped me understand why mechanical design is such an important part of engineering. A machine cannot rely entirely on accurate programming if its physical components are not properly assembled.
+
+Working with Dylan and Matthew also gave me experience collaborating on a project that required several different stages of construction. We needed to work toward the same final goal while making sure that the physical scanner could eventually function with the electronic components and programming.
+
+[Insert a picture of the laser-cut pieces or the scanner during construction here.]
+
+Figure 3. The laser-cut components used to construct the physical structure of the scanner.
 4. Programming the Arduino
+Understanding the purpose of the Arduino code
+One of the most challenging parts of this project was programming the Arduino. Since I do not have much experience with coding, I initially found it difficult to understand how a relatively long program could control the entire scanner.
 
-Once we had the physical components, we needed to program the Arduino so the scanner would know how to move and when to collect measurements.
+Rather than trying to understand every line of code at once, I divided the program into smaller sections. I focused on understanding the purpose of each section before examining how the different sections worked together.
 
-An Arduino is a small computer that can control electronic components. It receives instructions from a program and uses its pins to communicate with connected devices. In our project, the Arduino acts as the controller of the entire scanner.
+The Arduino code needed to accomplish several tasks in a specific order. It needed to initialize the electronic components, control the motors, collect distance measurements, calculate the angles of the sensor, and transmit the information to the computer.
 
-We used Arduino code to give the motors specific movement instructions and to read the IR sensor. The program begins by setting up the pins connected to the motors and sensor. For example, the sensor is connected to analog pin A0, while the motors use digital pins to receive their step and direction signals.
+The program also needed to repeat these tasks throughout the scanning process without requiring us to manually control every movement of the scanner.
+Setting up the Arduino pins
+At the beginning of the program, we defined the pins that connected the Arduino to the motors and the infrared sensor.
 
-The code includes a function called stepMotor(). A function is a section of code designed to perform a particular task. Instead of writing the same motor instructions repeatedly, we created a function that tells a motor which direction to move and how many steps to take.
+The bottom motor used pin 5 as its step pin and pin 4 as its direction pin. The top motor used pin 3 as its step pin and pin 2 as its direction pin. The enable pin was connected to pin 8, and the infrared sensor was connected to analog pin A0.
 
-Another function, readDistanceCm(), reads the sensor's analog value and converts it into a distance measurement. The sendReading() function then sends the pan angle, tilt angle, and distance to the computer.
+Defining these pins was necessary because the Arduino needed to know which electronic component it was communicating with. Each pin had a specific responsibility within the program.
 
-The scanning process works in a specific pattern:
+The step pin controlled when the motor moved, while the direction pin controlled the direction in which the motor moved. The enable pin controlled whether the motor drivers were enabled.
 
-The scanner starts at a 45-degree tilt.
+I learned that assigning names to the pins made the program easier to understand. For example, instead of repeatedly referring to pin 5, we could use the name PAN_STEP_PIN. This made it clearer that the pin was associated with the horizontal movement of the scanner.
 
-The bottom motor moves horizontally while the sensor takes measurements.
+It also made the code easier to modify. If a component needed to be connected to a different pin, we could change its assigned pin number at the beginning of the program rather than changing every individual line that referred to it.
+Controlling the stepper motors
+We created a function called stepMotor() to control the movement of the motors.
 
-After completing a row, the top motor moves down by five steps.
+The function accepted four pieces of information: the step pin, the direction pin, the direction of movement, and the number of steps the motor should take.
 
-The bottom motor scans the next row in the opposite direction.
+The function first determined the direction in which the motor should move. It then used a loop to repeatedly send signals to the motor's step pin.
 
-This repeats until all six rows are completed.
+The loop turned the step signal on and off, with a delay between each change. Each repetition represented one commanded motor step.
 
-The top motor returns to its original position.
+The program used a variable called STEP_DELAY to control the amount of time between these signals. A longer delay would make the motor move more slowly, while a shorter delay would allow it to move more quickly.
 
-We used an alternating horizontal movement pattern so that the scanner could move back and forth across the scanning area instead of returning to the beginning after every row.
+This helped me understand the purpose of functions in programming. Instead of rewriting the same instructions every time we wanted to move a motor, we could create one function and use it throughout the program.
 
-The Arduino also communicates with Python through something called Serial communication. Serial communication is a way for two devices to send information to each other one piece at a time. In our project, the Arduino sends information to the computer through a USB connection.
+For example, the same function could control the bottom motor during a horizontal scan and the top motor when the scanner needed to move to the next row.
 
-At the beginning of the scan, the Arduino sends the word start. It then sends each measurement as three comma-separated values:
+The ability to reuse functions made the program more organized and reduced unnecessary repetition.
+Converting sensor readings into distance
+Another important function in our Arduino program was readDistanceCm().
 
-pan,tilt,distance
+This function was responsible for reading the analog signal from the infrared sensor and converting it into an estimated distance.
 
-For example, a line might look like:
+The first step was to use analogRead() to collect the sensor's numerical reading. The program then converted this reading into voltage using the following calculation:
+\[
+V=\frac{\text{sensor reading}\times5.0}{1023.0}
+\]
+The calculation was necessary because the Arduino represented the analog signal using a numerical value between 0 and 1023.
 
+After calculating the voltage, the program applied the distance formula:
+\[
+d=27.86V^{-1.15}
+\]
+The program also checked whether the voltage was below 0.4 volts. If it was, the function returned -1 instead of calculating a distance.
+
+This allowed us to distinguish between valid measurements and measurements that were potentially outside the sensor's intended range.
+
+I learned that processing data often requires several intermediate steps. Initially, I thought the Arduino would simply receive a distance measurement from the sensor. However, I discovered that the program needed to interpret the electrical signal before the measurement could be used.
+
+This was an important connection between the electronic and mathematical aspects of our project. The sensor collected physical information, but the Arduino needed mathematical calculations to translate that information into a useful measurement.
+Sending measurements to the computer
+After the Arduino calculated a distance, it needed to send that information to the computer.
+
+We created a function called sendReading() that collected a distance measurement and transmitted three values:
+- The horizontal angle, or pan.
+- The vertical angle, or tilt.
+- The estimated distance in centimeters.
+The Arduino separated these values with commas so that Python could identify and process them individually.
+
+For example, a measurement could appear as:
 36.0,9.0,24.50
+This would represent a pan angle of 36 degrees, a tilt angle of 9 degrees, and an estimated distance of 24.50 centimeters.
 
-This means the sensor was at a pan angle of 36 degrees, a tilt angle of 9 degrees, and measured a distance of 24.50 centimeters.
+The program also included a short waiting period before collecting each measurement. This gave the scanner time to settle after moving the motor.
 
-When the scan is finished, the Arduino sends the word done. This tells the Python program that it has received all the measurements.
+I learned that communication between two programs requires a consistent format. Even if the Arduino collected accurate measurements, Python would not be able to process them correctly if the information was not organized in a recognizable way.
+Developing the scanning pattern
+One of the most important parts of our Arduino program was the scanning pattern.
 
+The scanner was designed to begin at an upward tilt of 45 degrees and gradually move downward until it reached a tilt of zero degrees.
+
+We used six horizontal rows of measurements. The vertical angle changed by nine degrees between each row.
+
+The bottom motor moved the sensor across a horizontal range of 180 degrees. The program collected a measurement every four motor steps, which corresponded to approximately 7.2 degrees.
+
+Instead of returning the motor to its original position after every row, the scanner alternated its direction. It scanned in one direction during the first row and in the opposite direction during the next row.
+
+This created a back-and-forth scanning pattern.
+
+The alternating movement was useful because it allowed the scanner to continue collecting measurements as it moved across each row. Otherwise, the scanner would have needed to return to its starting position before beginning another row, which would have increased the amount of time required for the scan.
+
+The program used a variable called forward to determine whether the scanner should move in the forward or reverse direction.
+
+The program also calculated the tilt angle for each row based on the row number. This meant that the scanner could automatically determine its expected vertical angle without requiring us to manually enter a different angle for every row.
+
+After the scanner completed all six rows, the top motor returned to its original tilt position. The Arduino then sent the word done to the computer to indicate that the scanning process had finished.
+
+Through understanding this section of the code, I learned how loops and conditional statements can be used to automate a repetitive physical process. Instead of manually controlling hundreds of individual measurements, the program could perform the entire scanning sequence automatically.
 Complete Arduino Code
-
 // ===== 3D IR SCANNER (starts UP, tilts DOWN) =====
 // Bottom motor sweeps left/right (pan), top motor tilts DOWN each row.
 // Sends "start", then one line per reading: pan,tilt,distance, then "done".
@@ -168,7 +290,7 @@ void setup() {
     }
 
     if (row < ROWS - 1) {
-      stepMotor(TILT_STEP_PIN, TILT_DIR_PIN, TILT_DOWN, TILT_PER_ROW);   // tilt DOWN a row
+      stepMotor(TILT_STEP_PIN, TILT_DIR_PIN, TILT_DOWN, TILT_PER_ROW);
     }
   }
 
@@ -179,229 +301,438 @@ void setup() {
 
 void loop() {
 }
-
 5. Programming Python and Creating the 3D Visualization
+Understanding the purpose of Python
+After programming the Arduino to control the scanner and collect measurements, the next part of our project was developing a way to visualize the collected data.
 
-The Arduino controls the physical scanner, but we also needed a way to display the measurements on a computer. This is where Python comes in.
+The Arduino could provide us with numerical information about the distance and angle of each measurement. However, a list of numbers alone would not allow us to easily recognize the shape of an object.
 
-Python is a programming language that can be used to process information, perform calculations, and create visualizations. We used two Python libraries: PySerial and Matplotlib.
+This was where Python became an essential part of our project.
 
-PySerial allows Python to communicate with the Arduino through a serial port.
+Python allowed us to receive the measurements from the Arduino, organize the information, perform mathematical calculations, and display the results as a three-dimensional point cloud.
 
-Matplotlib allows Python to create graphs, including three-dimensional graphs.
+A point cloud is a collection of individual points positioned within three-dimensional space. Each point represents a measurement collected by the scanner.
 
-First, the program searches for the Arduino's serial port. A serial port is the connection through which the computer communicates with the Arduino. The program looks for descriptions containing words such as "USB," "Arduino," or "CH340." If it cannot find the correct port automatically, we can enter the port manually.
+As the scanner collected more measurements, the point cloud gradually developed a representation of the object in front of it.
+Installing the necessary libraries
+Our Python program required several libraries to communicate with the Arduino and create the visualization.
 
-Once Python connects to the Arduino, it waits until it receives the word start. It then begins reading the measurements sent by the Arduino.
+We used PySerial to establish communication between the Arduino and the computer. We also used Matplotlib to create the three-dimensional graph.
 
-The program separates each line into three values: pan, tilt, and distance. It converts these values into numbers so that it can use them in mathematical calculations. If a measurement is invalid or cannot be read correctly, the program skips it.
+Additionally, we imported mathematical functions from Python's math module, including sine, cosine, and the function for converting degrees into radians.
 
-Converting Measurements into 3D Coordinates
+The libraries could be installed using the following command:
+pip3 install pyserial matplotlib
+Learning about libraries helped me understand that programmers do not necessarily need to create every function from the beginning. Instead, they can use existing libraries that contain tools developed for specific purposes.
 
-This was one of the most important parts of the software because it is what turns the scanner's measurements into a 3D visualization.
+In our project, PySerial provided functions for reading information from the Arduino, while Matplotlib provided functions for organizing and displaying the data visually.
+Establishing serial communication
+One of the first tasks in our Python program was establishing a connection with the Arduino.
 
-The Arduino gives Python a distance and two angles. However, a 3D graph needs three coordinates for each point: X, Y, and Z.
+The program searched the computer's available serial ports for descriptions containing words such as USB, Arduino, or CH340.
 
-We use trigonometry to convert the distance and angles into these coordinates:
+If the program could not identify the correct port, the port could also be entered manually.
 
-X = distance × cos(tilt) × cos(pan)
+The Arduino and Python programs both used a baud rate of 9600. The baud rate determines the speed at which information is transmitted through serial communication.
 
-Y = distance × cos(tilt) × sin(pan)
+Both programs needed to use the same baud rate so that the information could be transmitted and interpreted correctly.
 
-Z = distance × sin(tilt)
+Another important consideration was that the Arduino IDE and Python could not both use the same serial port at the same time. After uploading the Arduino program, the Arduino IDE needed to be closed before Python established its connection.
 
-The program first converts the angles from degrees into radians. Radians are another way of measuring angles, and Python's trigonometric functions require radians instead of degrees.
+Otherwise, Python could encounter a resource-busy error because the serial port was already being used.
 
-After calculating X, Y, and Z, Python stores each coordinate in a separate list. Matplotlib then uses these lists to create a three-dimensional scatter plot.
+This helped me understand that communication between hardware and software involves more than simply connecting a USB cable. The programs also need to use compatible settings and have access to the same communication channel.
+Receiving and organizing the measurements
+Once Python established a connection with the Arduino, it waited for the Arduino to send the word start.
 
-A scatter plot displays individual points on a graph. In our project, each point represents one valid distance measurement taken by the scanner. When many points are displayed together, they create a point cloud that shows the scanned object's shape and position.
+This word acted as a signal that the scanner was beginning its measurement process.
 
-The graph also uses different colors to represent the Z values, helping distinguish points at different heights.
+Python then read the incoming information one line at a time.
 
-The program updates the graph while the scanner is running. When the Arduino sends done, Python finishes receiving the measurements, closes the serial connection, and displays the final visualization.
+Each line contained the pan angle, tilt angle, and distance. The program separated these three values using the commas between them.
 
+The program also included error handling in case a line did not contain the expected information. If Python received an incorrectly formatted line, it could skip that line instead of stopping the entire program.
+
+Additionally, the program checked whether the distance was negative. A negative distance indicated that the Arduino had identified an invalid measurement.
+
+These measurements were excluded from the point cloud because they did not represent a valid location in three-dimensional space.
+
+I learned that organizing data is an important part of programming. The computer needs to distinguish between information that can be used and information that should be excluded.
+
+Without these conditions, an invalid measurement could potentially appear in the visualization and make the resulting point cloud less accurate.
+Converting angles and distance into three-dimensional coordinates
+One of the most interesting parts of the project was understanding how the scanner converted physical measurements into three-dimensional coordinates.
+
+The Arduino provided three values for each measurement: pan, tilt, and distance. However, the three-dimensional graph required X, Y, and Z coordinates.
+
+To convert these measurements, we used trigonometry.
+
+The equations used in our program were:
+\[
+x=d\cos(t)\cos(p)
+\]
+\[
+y=d\cos(t)\sin(p)
+\]
+\[
+z=d\sin(t)
+\]
+In these equations:
+- \(d\) represents the distance from the sensor.
+- \(p\) represents the horizontal pan angle.
+- \(t\) represents the vertical tilt angle.
+- \(x\), \(y\), and \(z\) represent the coordinates of the measured point.
+The horizontal angle helped determine the direction of the point across the horizontal plane, while the vertical angle helped determine its height.
+
+The distance measurement determined how far away the point was from the scanner.
+
+Before performing these calculations, Python needed to convert the angles from degrees into radians. This was necessary because Python's sine and cosine functions use radians.
+
+The program accomplished this using the radians() function.
+
+This part of the project helped me understand how mathematical concepts can be applied to real-world engineering problems. Rather than using trigonometry only to solve a diagram on paper, we were using it to determine the locations of physical measurements in three-dimensional space.
+
+It also helped me understand why the scanner needed to keep track of its motor movements. Without the angles, the distance measurement alone would not be enough to determine where a point belonged.
+
+For example, two measurements could have the same distance but represent completely different locations because the sensor was pointing in different directions.
+
+The combination of distance and angle allowed the program to distinguish between these locations.
+Creating the three-dimensional point cloud
+After calculating the X, Y, and Z coordinates, the Python program stored them in three separate lists.
+
+Each new valid measurement added another set of coordinates to these lists.
+
+The program then used Matplotlib to create a three-dimensional scatter plot. Each point on the graph represented a measurement collected by the scanner.
+
+We labeled the three axes X, Y, and Z, with the measurements expressed in centimeters.
+
+The program also used a color gradient based on the Z coordinate. This allowed points at different heights to appear in different colors, making the three-dimensional structure easier to distinguish.
+
+Rather than redrawing the entire graph after every measurement, the program updated the visualization after every 20 valid points.
+
+This was important because repeatedly updating the graph after every individual measurement could make the visualization process slower.
+
+As the scanner continued collecting measurements, the graph gradually became more populated with points.
+
+The Arduino eventually sent the word done, which signaled to Python that the scanning process was complete. Python then closed the serial connection and displayed the completed point cloud.
+
+The final visualization allowed us to examine the information collected by the scanner in three-dimensional space.
+
+[Insert a screenshot of the actual 3D point cloud here.]
+
+Figure 4. The three-dimensional point cloud generated from the measurements collected by our scanner.
 Complete Python Code
+import serialimport serial.tools.list_portsimport matplotlib.pyplot as pltfrom math import radians, sin, cos# ===== HOW TO USE =====# 1. Install the libraries once:  pip3 install pyserial matplotlib# 2. Upload the scanner code to the Arduino, then QUIT the Arduino IDE#    (if it's open, Python can't connect: "Resource busy").# 3. Run:  python3 scanner3d_team.py## The script tries to find the Arduino's port on its own.# If it picks the wrong one, type your port between the quotes below.# Find it in the Arduino IDE under Tools -> Port.# Mac example: '/dev/cu.usbserial-130'   Windows example: 'COM3'port = ''baudrate = 9600   # must match Serial.begin() in the Arduino code# Auto-find the Arduino's port if none was typed inif port == '':    for p in serial.tools.list_ports.comports():        name = (p.device + ' ' + str(p.description)).lower()        if 'usb' in name or 'arduino' in name or 'ch340' in name:            port = p.device            breakif port == '':    print('!!! Could not find the Arduino. Plug it in, or type the port into the script. !!!')    exit()print('Using port:', port)ser = serial.Serial(port, baudrate, timeout=None)# Lists to store the 3D pointsx_coords = []y_coords = []
+6. Connecting the Hardware and Software
+One of the most important things I learned throughout this project was how the physical components of the scanner depended on the programming and how the programming depended on the physical components.
 
-import serial
-import serial.tools.list_ports
-import matplotlib.pyplot as plt
-from math import radians, sin, cos
+At first, I understood the motors, sensor, Arduino, and Python program as separate parts of the project. However, as I worked on the scanner, I began to understand that each component was part of a larger system.
 
-# ===== HOW TO USE =====
-# 1. Install the libraries once:  pip3 install pyserial matplotlib
-# 2. Upload the scanner code to the Arduino, then QUIT the Arduino IDE
-#    (if it's open, Python can't connect: "Resource busy").
-# 3. Run:  python3 scanner3d_team.py
-#
-# The script tries to find the Arduino's port on its own.
-# If it picks the wrong one, type your port between the quotes below.
-# Find it in the Arduino IDE under Tools -> Port.
-# Mac example: '/dev/cu.usbserial-130'   Windows example: 'COM3'
-port = ''
-baudrate = 9600   # must match Serial.begin() in the Arduino code
+The infrared sensor was responsible for collecting information about the object. However, the sensor could only measure in the direction it was facing.
 
-# Auto-find the Arduino port if none was typed in
-if port == '':
-    for p in serial.tools.list_ports.comports():
-        name = (p.device + ' ' + str(p.description)).lower()
-        if 'usb' in name or 'arduino' in name or 'ch340' in name:
-            port = p.device
-            break
+The motors were responsible for changing that direction. However, the motors needed the Arduino to determine when and how far they should move.
 
-if port == '':
-    print('!!! Could not find the Arduino. Plug it in, or type the port into the script. !!!')
-    exit()
+The Arduino was responsible for coordinating the movement and collecting the measurements. However, the measurements still needed to be processed and visualized by Python.
 
-print('Using port:', port)
-ser = serial.Serial(port, baudrate, timeout=None)
+Finally, Python was responsible for converting the information into coordinates and displaying the point cloud. However, the accuracy of the visualization depended on the information provided by the Arduino.
 
-# Lists to store the 3D points
-x_coords = []
-y_coords = []
-z_coords = []
+This relationship helped me understand the importance of systems engineering. A machine can contain several components that work correctly individually, but the overall machine may still fail if those components do not communicate properly.
 
-# Set up a live 3D plot
-plt.ion()
-plot_fig = plt.figure()
-plot_axes = plot_fig.add_subplot(projection='3d')
+For example, if the Arduino recorded an incorrect angle, Python could perform the mathematical calculations correctly but still place the point in the wrong location.
 
+Similarly, if the sensor produced an inaccurate distance measurement, the final point cloud could contain a point that did not accurately represent the object's surface.
 
-def redraw():
-    plot_axes.cla()
-    plot_axes.scatter(x_coords, y_coords, z_coords, c=z_coords, cmap='viridis', s=8)
-    plot_axes.set_xlabel('X (cm)')
-    plot_axes.set_ylabel('Y (cm)')
-    plot_axes.set_zlabel('Z (cm)')
-    plt.pause(0.01)
+Understanding these relationships helped me approach the project as a complete system rather than simply a collection of electronic components.
+7. Difficulties and Problem-Solving
+Understanding unfamiliar programming concepts
+One of my biggest challenges during this project was understanding the programming involved in the scanner.
 
+Since I have limited experience with coding, many of the functions, variables, loops, and mathematical operations were unfamiliar to me.
 
-# Opening the port restarts the Uno, so the scan begins on its own.
-# Read lines until we receive the word 'start'
-print('Waiting for the Arduino to start...')
-while True:
-    data_str = ser.readline().decode(errors='ignore')
-    if 'start' in data_str:
-        break
-print('Scanning!')
+At first, the length of the programs made them difficult to understand. There were several sections of code that appeared to be doing completely different things, and I needed to understand how they were connected.
 
-count = 0
-while True:
-    data_str = ser.readline().decode(errors='ignore').strip()
+To make the process more manageable, I divided the Arduino and Python programs into smaller sections.
 
-    # If this line contains 'done', the scan is finished
-    if 'done' in data_str:
-        break
+For the Arduino program, I focused separately on the pin assignments, motor movement, distance calculations, scanning pattern, and serial communication.
 
-    # Each line looks like 'pan,tilt,distance', for example '36.0,9.0,24.50'
-    try:
-        pan_str, tilt_str, dist_str = data_str.split(',')
-        pan = float(pan_str)
-        tilt = float(tilt_str)
-        dist = float(dist_str)
-    except ValueError:
-        print('Skipped a bad line:', data_str)
-        continue
+For the Python program, I focused on establishing the connection, receiving the measurements, converting the data, and creating the visualization.
 
-    # -1 means the sensor saw nothing in range, so skip it
-    if dist < 0:
-        continue
+Breaking the programs into smaller sections helped me understand their overall structure. Instead of trying to memorize every line, I could focus on the purpose of each function and how it contributed to the final result.
+Understanding the mathematical conversions
+Another challenge was understanding how the scanner transformed electrical signals into three-dimensional coordinates.
 
-    # Convert from angles + distance to X, Y, Z
-    # (trig functions need radians, not degrees)
-    p = radians(pan)
-    t = radians(tilt)
-    x = dist * cos(t) * cos(p)
-    y = dist * cos(t) * sin(p)
-    z = dist * sin(t)
+There were several different types of information involved in this process. The sensor initially produced an analog electrical signal. The Arduino converted that signal into voltage and then used a formula to estimate distance.
 
-    print(f'Pan: {pan}  Tilt: {tilt}  Dist: {dist:.1f}  ->  X: {x:.1f}  Y: {y:.1f}  Z: {z:.1f}')
+The program also needed to determine the angle of the sensor based on the number of motor steps.
 
-    x_coords.append(x)
-    y_coords.append(y)
-    z_coords.append(z)
+After receiving the distance and angle measurements, Python needed to convert them into X, Y, and Z coordinates.
 
-    # Update the plot every 5 points (updating every point is slow)
-    count += 1
-    if count % 20 == 0:
-        redraw()
+Understanding why each conversion was necessary required me to connect mathematical concepts with the physical behavior of the scanner.
 
-ser.close()
-print(f'Done! Got {len(x_coords)} points.')
+I learned that the computer cannot automatically understand what a physical measurement represents. The programmer needs to provide instructions that explain how the information should be interpreted.
 
-# Show the final plot and keep the window open
-if x_coords:
-    redraw()
-plt.ioff()
-plt.show()
+This made me appreciate the amount of mathematical reasoning involved in creating technology that appears relatively simple from the outside.
+Understanding the limitations of the scanner
+Another important challenge was understanding that the scanner's measurements were estimates rather than perfect representations of reality.
 
-6. Difficulties and Problem-Solving
+The infrared sensor had a limited measuring range. If an object was too far away or the sensor did not receive a usable reflection, the measurement could be invalid.
 
-One of the biggest challenges during this project was understanding how the hardware and software needed to work together. It was not enough for the motors to move or for the sensor to collect measurements separately. We needed the Arduino to control the scanner, collect accurate readings, and send information in a format that Python could understand.
+The scanner also collected measurements at specific angular intervals rather than continuously measuring every possible point.
 
-Another challenge was understanding how the distance and angles could become three-dimensional coordinates. At first, the measurements were simply numbers. I had to learn how trigonometry could be used to calculate the position of each point in space. This helped me understand how the computer could create a 3D visualization from information collected by a physical machine.
+This meant that the scanner could potentially miss smaller details between measurements.
 
-We also needed to make sure the Arduino and Python programs could communicate. Both programs use a baud rate of 9600, which means they need to send and receive information at the same communication speed. Another issue addressed in our Python instructions was that the Arduino IDE should be closed after uploading the code because it can keep the serial port occupied. If another program is already using the port, Python may not be able to connect.
+The number of rows and the horizontal spacing between measurements influenced how detailed the final point cloud could become.
 
-The sensor also needed to account for invalid readings. Instead of allowing an invalid measurement to appear in the visualization, we programmed the Arduino to send -1 and Python to skip that value.
+I learned that engineering often involves balancing different priorities. Collecting more measurements could create a more detailed visualization, but it would also require more scanning time.
 
-Through these challenges, I learned that a project like this requires more than just connecting wires and writing code. Each part needs to work correctly with the others. Even a small issue in communication or calculations can affect the final result.
+Similarly, increasing the speed of the motors could shorten the scanning process, but the scanner still needed enough time to settle before collecting measurements.
 
-7. AI Use and Learning Resources
+These considerations helped me understand that designing a machine involves making decisions about accuracy, efficiency, and practicality.
+Communicating between the Arduino and Python
+Another important part of the problem-solving process was understanding how the Arduino and Python communicated.
 
-I used Claude AI as a programming resource throughout the project. Since I did not have much previous experience with Arduino or Python, I needed help understanding how to write code that could control the scanner and process its measurements.
+The Arduino needed to send the measurements in a consistent format, and Python needed to interpret that format correctly.
 
-I used Claude to help with the Arduino program, including how to control the stepper motors, read the IR sensor, and send measurements through Serial communication. I also used it to help with the Python program, especially how to receive information from the Arduino, separate the measurements, convert angles and distances into coordinates, and display the results in a 3D graph.
+The program also needed to recognize when the scan started and ended.
 
-AI was especially useful because it helped explain programming concepts that were unfamiliar to me. Instead of only looking at code, I could ask what certain sections did and understand why they were necessary. I learned that using AI can make it easier to approach something new, but I still need to understand how the code works and how it connects to the physical project.
+Using the words start and done provided a simple way for the two programs to coordinate the scanning process.
 
-Programming tools and resources:
+The Python program also included conditions for skipping incorrectly formatted information and invalid distance measurements.
 
-Claude AI: https://claude.ai/
+Through examining these sections of the code, I learned that programming is not only about telling a computer what to do when everything works correctly. It also involves considering what should happen when the computer receives unexpected information.
 
-Arduino documentation: https://docs.arduino.cc/
+Including these conditions made the program more reliable because it could continue processing valid measurements without treating every incoming line as correct.
+8. AI Use and Learning Resources
+Since I have limited experience with programming, I used Claude AI as a resource to help develop and understand the code for our scanner.
 
-Python documentation: https://docs.python.org/3/
+I used AI because the project required programming concepts that were more advanced than the ones I was already familiar with. I needed assistance translating the physical goals of the scanner into instructions that the Arduino and Python could follow.
 
-PySerial documentation: https://pyserial.readthedocs.io/
+One of the main ways I used Claude was to help develop the Arduino program. I needed the program to control two motors, collect distance measurements from the infrared sensor, and send the information to the computer.
 
-Matplotlib documentation: https://matplotlib.org/stable/
+I also used AI to help develop the Python program that received the measurements and converted them into a three-dimensional visualization.
 
-The main software tools used were Arduino IDE, Python, PySerial, and Matplotlib.
+The areas in which AI assisted included:
+- Developing the Arduino motor-control functions.
+- Organizing the horizontal and vertical scanning pattern.
+- Converting analog sensor readings into estimated distances.
+- Establishing serial communication between the Arduino and Python.
+- Processing the pan, tilt, and distance measurements.
+- Converting the measurements into three-dimensional coordinates.
+- Creating the point cloud using Matplotlib.
+- Understanding the purpose of different functions and variables.
+One important part of using AI was understanding how the generated code related to the physical scanner.
 
-8. Groupwork and Classroom Community
+For example, the program included variables that controlled the number of motor steps, the number of scanning rows, and the amount of time the scanner waited before collecting a measurement.
 
-I worked with Dylan and Matthew throughout this four-week project. We collaborated on building the scanner and bringing the different components together. Since the project involved physical construction, electronics, and programming, communication was important. We needed to make sure that the motors, sensor, and software all worked together to achieve the same goal.
+Understanding these variables was important because changing them could affect the physical behavior of the machine.
 
-Dylan and Matthew helped with building the scanner, and I also contributed to the physical construction process. I went with Mr. Raus to laser cut parts for our project. This gave me a better understanding of how the physical pieces were made and how they would fit into the final structure.
+If the number of steps between measurements decreased, the scanner would collect measurements at smaller angular intervals. If the number of rows increased, the scanner could cover a larger vertical range or collect more closely spaced measurements, depending on the other settings.
 
-I also helped other groups collect their laser-cut pieces. Even though I was focused on completing our own scanner, I wanted to contribute to the classroom community when other groups needed help.
+Similarly, changing the motor delay could affect the speed at which the scanner moved.
 
-This project showed me how important collaboration is when working on something complicated. Everyone's work contributes to the final result, and being able to communicate and help one another makes the process easier.
+AI helped me access programming concepts that I would have otherwise found difficult to understand independently. However, I also learned that receiving code from an AI tool is not the same as fully understanding how the code works.
 
-9. Final Results
+The physical components still needed to be assembled correctly, and the program needed to correspond to the actual arrangement of the motors and sensor.
 
-By the end of the four weeks, we successfully built a working 3D scanner for the classroom. The scanner can move the IR sensor horizontally and vertically, collect distance measurements, send the information to a computer, and display the measurements as a 3D point cloud.
+The project required me to understand the relationship between the instructions in the program and the actions performed by the scanner.
 
-The final system combines several different processes:
+For example, a line of code that moved the tilt motor downward was directly connected to the physical movement of the sensor. A mathematical equation in Python was directly connected to the location of a point on the graph.
 
-The stepper motors move the scanner to different positions.
+Recognizing these connections helped me understand the purpose of the code beyond simply copying it into the Arduino IDE or Python.
+Technical resources
+The following resources provide additional information about the programming tools and concepts used in our project.
 
-The IR sensor measures the distance to an object.
+Arduino Documentation
 
-The Arduino reads the sensor and sends the angles and distance to the computer.
+https://docs.arduino.cc/
 
-Python receives the information and calculates the X, Y, and Z coordinates.
+This resource provides information about Arduino hardware, programming, and the different functions available for controlling electronic components.
 
-Matplotlib displays the calculated coordinates as a 3D point cloud.
+Arduino Language Reference
 
-Seeing all of these parts work together was one of the most rewarding parts of the project. Something that started as individual pieces of hardware and separate sections of code became a functioning machine.
+https://docs.arduino.cc/language-reference/
 
-10. Reflection: What I Learned
+This resource explains programming functions such as analogRead(), digitalWrite(), pinMode(), and serial communication.
 
-One of the biggest things I learned from this project was how hardware and software can work together to solve a real problem. Before this project, I did not know much about programming or how an Arduino could control motors and sensors. I also did not understand how measurements collected in the real world could be converted into a digital 3D visualization.
+PySerial Documentation
 
-I learned about stepper motors, infrared sensors, analog readings, Serial communication, Python libraries, and using trigonometry to calculate coordinates. More importantly, I learned how these concepts connect to one another. The sensor collects information, the Arduino organizes and sends it, and Python processes it to create the final visualization.
+https://pyserial.readthedocs.io/en/latest/
 
-I also learned that programming is not just about writing lines of code. It involves understanding what you want the machine to do, breaking the process into smaller steps, and making sure every part works together. Using Claude helped me learn concepts that I would have struggled to understand on my own, but I also realized that I need to understand the purpose of the code instead of blindly relying on it.
+This resource provides information about establishing serial connections and receiving information from devices such as the Arduino.
 
-Overall, I am proud that Dylan, Matthew, and I were able to build a functioning 3D scanner. This project challenged me because I started with limited coding experience, but by the end, I understood much more about how sensors, motors, programming, and data visualization can be combined to create something useful.
+Matplotlib Documentation
+
+https://matplotlib.org/stable/
+
+This resource explains how Python can be used to create graphs, including three-dimensional scatter plots.
+
+Python Mathematics Module
+
+https://docs.python.org/3/library/math.html
+
+This resource provides information about mathematical functions such as sine, cosine, and converting degrees into radians.
+
+Claude AI
+
+https://claude.ai/
+
+Claude assisted with developing and understanding the programming used for the scanner.
+9. Groupwork and Classroom Community
+Working with Dylan and Matthew
+My group consisted of Dylan, Matthew, and me. Throughout the project, we worked together to construct the physical scanner and complete the different stages of the project.
+
+Dylan and Matthew helped with building the scanner. I also contributed to the construction process and worked with Mr. Raus to laser cut the pieces needed for the scanner's structure.
+
+The project required collaboration because there were several different components that needed to come together before the scanner could function.
+
+The physical structure needed to support the motors and sensor. The electronic components needed to communicate with the Arduino. The Arduino needed to collect and transmit measurements, and Python needed to process those measurements.
+
+Even though these were different tasks, they were all connected to the same final objective.
+
+One thing I learned about groupwork is that completing a project does not necessarily mean that every group member needs to have the same strengths.
+
+Some aspects of the project required more experience with physical construction, while other aspects required an understanding of programming and mathematics.
+
+Since I have limited programming experience, working on this project gave me an opportunity to develop skills outside of my usual strengths.
+
+I also learned that collaboration involves understanding how individual contributions affect the progress of the entire group.
+
+For example, the laser-cut pieces were necessary for constructing the physical scanner. Without the structure, the motors and sensor could not be positioned properly.
+
+Similarly, the physical construction needed to be compatible with the programmed movements of the motors.
+
+This helped me recognize that even when group members are working on different parts of a project, their work needs to connect.
+My individual contributions
+One of my main contributions was working with Mr. Raus to laser cut the pieces for the scanner.
+
+This involved participating in the process of transforming our design into physical components that could be assembled.
+
+I also contributed to building the scanner with Dylan and Matthew.
+
+Another part of my contribution involved using Claude to assist with the programming and developing my understanding of the Arduino and Python programs.
+
+I wanted to understand how the scanner collected measurements and how those measurements became a three-dimensional visualization.
+
+Through documenting the project, I also had to explain the purpose of the different components and programming functions in a way that someone with similar experience could understand.
+
+This encouraged me to think more carefully about what I had learned throughout the project.
+Contributing to the classroom community
+While working with Mr. Raus to laser cut our scanner pieces, I also helped collect laser-cut pieces for other groups.
+
+Although this was a relatively small contribution, it gave me an opportunity to support other students in the classroom.
+
+The classroom contained several groups working on different projects, and many of us needed access to the same equipment and resources.
+
+Helping other groups collect their materials allowed me to contribute to the overall progress of the classroom rather than focusing exclusively on my own project.
+
+I also received support from Mr. Raus during the laser-cutting process. Working with him helped me better understand how to use the available equipment to produce the components we needed.
+
+This experience reminded me that asking for assistance is an important part of learning. Engineering projects often involve tools and concepts that students have not encountered before, and receiving guidance can help us develop the skills necessary to work more independently in the future.
+What I learned about collaboration
+Throughout the project, I learned that successful collaboration requires more than simply dividing up tasks.
+
+It also requires group members to understand the shared objective and recognize how their individual work contributes to it.
+
+For our scanner, the physical structure, electronics, and programming all needed to be compatible with one another.
+
+Working with Dylan and Matthew helped me appreciate the importance of contributing to a shared project and taking responsibility for the parts of the process that I could help complete.
+
+It also taught me that a group project can be an opportunity to learn from other people's experiences and approaches to problem-solving.
+10. Final Results
+By the end of the project, our group successfully created a functioning 3D infrared scanner.
+
+The completed scanner was able to move horizontally and vertically, collect distance measurements, communicate with the computer, and generate a three-dimensional point cloud.
+
+The physical scanner used two stepper motors to control the direction of the infrared sensor. The Arduino coordinated the movement of the motors and collected the sensor's measurements.
+
+The Arduino then transmitted the angle and distance information to Python, which converted the measurements into X, Y, and Z coordinates.
+
+The final point cloud demonstrated how individual measurements could be combined to create a three-dimensional representation of the information collected by the scanner.
+
+One important distinction I learned was that a point cloud is not the same as a complete solid 3D model.
+
+A point cloud consists of individual measurements positioned in space. It does not automatically connect those measurements into continuous surfaces.
+
+However, the point cloud was still a successful result because it demonstrated that our scanner could collect physical measurements and translate them into a digital representation.
+
+The final result also demonstrated the relationship between mechanical movement, electronic signals, programming, and mathematics.
+
+Each component contributed to the scanning process, and the completed scanner would not have functioned without all of these components working together.
+Possible future improvements
+If I were to continue working on this project, one improvement I would consider would be increasing the number of measurements collected during each scan.
+
+Our current program collected measurements every four motor steps and used six vertical rows.
+
+By collecting measurements at smaller angular intervals, we could potentially create a denser point cloud with more detail.
+
+However, this improvement would also increase the amount of time required to complete a scan.
+
+I would need to consider the balance between the quality of the visualization and the efficiency of the scanning process.
+
+Another improvement would be to investigate the accuracy of the infrared sensor by comparing its estimated distance measurements with known physical distances.
+
+This would allow us to evaluate how accurately the mathematical conversion formula represented the sensor's actual measurements.
+
+I would also be interested in exploring how a point cloud could be converted into a more continuous three-dimensional surface.
+
+This could help transform the individual measurement points into a more recognizable digital model.
+
+These possible improvements helped me understand that completing a functioning prototype does not necessarily mean that the engineering process is finished. A working prototype can provide the foundation for further experimentation and refinement.
+11. Final Reflection
+Overall, this project taught me a great deal about the relationship between engineering, mathematics, electronics, and computer programming.
+
+Before beginning this project, I had limited experience constructing a machine that could collect physical information and transform it into a digital visualization.
+
+I originally viewed a 3D scanner as a relatively complicated machine that would require a camera or some type of advanced imaging system.
+
+Through this project, I learned that a scanner could create a three-dimensional representation by collecting individual distance measurements and using mathematical calculations to determine the location of each point.
+
+One of the most important things I learned was that a successful engineering project requires several different systems to work together.
+
+The infrared sensor could collect distance information, but it needed the motors to change its direction. The motors could move, but they needed the Arduino to control their movement. The Arduino could collect and transmit measurements, but Python was necessary to organize and visualize the information.
+
+Understanding these relationships helped me develop a more complete understanding of how technology works.
+
+I also learned that programming is not simply about writing lines of code. It involves understanding a problem, dividing it into smaller tasks, and developing a logical sequence of instructions that a computer can follow.
+
+Since I do not have much coding experience, I initially found the programming aspect of the project challenging. However, breaking the code into smaller sections helped me understand the purpose of each function.
+
+Using Claude also allowed me to explore programming concepts that I would have struggled to develop independently.
+
+At the same time, I learned that AI-generated code still requires human understanding. The code needs to match the physical components, and the person using it needs to understand what the program is attempting to accomplish.
+
+Another important lesson was the connection between mathematics and real-world applications.
+
+The trigonometric equations used in Python allowed us to convert the scanner's angle and distance measurements into three-dimensional coordinates.
+
+This helped me recognize that mathematical concepts can be used to solve practical engineering problems. The equations were not simply calculations that existed within the program; they directly determined where the measured points appeared in the visualization.
+
+Working with Dylan and Matthew also helped me develop my collaboration skills.
+
+Building the scanner required us to contribute to a shared objective and understand how the different parts of the project connected.
+
+My experience working with Mr. Raus during the laser-cutting process also helped me become more familiar with the process of turning a digital design into physical components.
+
+Additionally, helping collect laser-cut pieces for other groups gave me an opportunity to contribute to the classroom community.
+
+One thing I would like to improve in future projects is my ability to understand programming more independently.
+
+I would like to become more comfortable with functions, loops, variables, and mathematical operations so that I can eventually develop more of my own code rather than relying as heavily on AI assistance.
+
+I would also like to learn more about sensor calibration and how engineers evaluate the accuracy of the measurements collected by their machines.
+
+If I were to repeat this project, I would spend more time examining the relationship between the scanner's physical movement and the coordinates generated by the program.
+
+I would also investigate how changing the scanning settings affects the density, accuracy, and completion time of the point cloud.
+
+The most rewarding part of this project was seeing the physical scanner and the computer visualization work together.
+
+It was satisfying to see how individual electronic components, laser-cut pieces, mathematical equations, and programming instructions could be combined into a functioning machine.
+
+This project gave me a greater appreciation for the amount of work involved in developing technology. A device may appear to perform one simple task, but that task often depends on several different systems operating in a carefully organized sequence.
+
+By the end of the project, I had developed a better understanding of how physical hardware, computer software, and mathematics can work together to solve a real-world problem.
+
+I also gained experience collaborating with my group, using available classroom resources, and learning unfamiliar technical concepts.
+
+Although the scanner could still be improved, I am proud that our group successfully created a functioning prototype that could collect physical measurements and transform them into a three-dimensional digital representation.
